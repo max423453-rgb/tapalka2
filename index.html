@@ -1,0 +1,499 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<title>Винстрик</title>
+<meta name="theme-color" content="#6ec6ff">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+:root{--fg:#1b4d1b}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,Helvetica,sans-serif}
+body{background:linear-gradient(#6ec6ff 0%,#c9f1ff 100%);position:relative}
+.sun{position:absolute;top:60px;right:30px;width:70px;height:70px;border-radius:50%;background:#ffe14d;box-shadow:0 0 40px #fff58a}
+.cloud{position:absolute;width:90px;height:30px;background:#fff;border-radius:30px;opacity:.9;animation:drift 30s linear infinite}
+.cloud:before{content:"";position:absolute;top:-16px;left:18px;width:42px;height:32px;background:#fff;border-radius:50%}
+@keyframes drift{from{left:-120px}to{left:110%}}
+.hill{position:absolute;bottom:-60px;left:-20%;width:140%;height:42%;background:#6cc24a;border-radius:50% 50% 0 0}
+.hill.b{bottom:-90px;left:-40%;background:#58b23a;height:36%}
+.flower{position:absolute;bottom:18%;font-size:26px}
+.star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff}
+.flake{position:absolute;top:-30px;color:#fff;opacity:.85;pointer-events:none;z-index:1;animation:snowfall linear forwards}
+@keyframes snowfall{to{transform:translate(30px,110vh) rotate(360deg)}}
+#top{position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:0;right:0;text-align:center;z-index:3}
+#st{font-size:34px;font-weight:900;color:#ff6a00;text-shadow:0 2px 0 #fff}
+#sub{font-size:14px;color:var(--fg);font-weight:600;margin-top:2px}
+#barw{margin:12px auto 0;width:80%;height:16px;background:#fff9;border-radius:8px;overflow:hidden;border:2px solid #fff}
+#fill{height:100%;width:0;background:linear-gradient(90deg,#ffb347,#ff6a00);transition:width .15s}
+#lv{font-size:13px;font-weight:700;color:var(--fg);margin-top:8px}
+#stats{font-size:14px;font-weight:800;color:var(--fg);margin-top:4px}
+#stats.bump{animation:bump .4s}
+@keyframes bump{50%{transform:scale(1.25)}}
+#hero{position:absolute;left:50%;top:50%;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;z-index:2;
+ background:#2bb6c9 center/cover no-repeat;border:6px solid #fff;box-shadow:0 10px 30px #0004;font-size:120px;
+ display:flex;align-items:center;justify-content:center}
+#hero.hit{animation:pop .12s}
+@keyframes pop{50%{transform:scale(.9)}}
+#hero.big{animation:big .5s}
+@keyframes big{0%{transform:scale(1)}30%{transform:scale(1.25) rotate(-6deg)}60%{transform:scale(.95) rotate(6deg)}100%{transform:scale(1)}}
+.fly{position:absolute;font-weight:900;color:#fff;text-shadow:0 2px 4px #0006,0 0 8px #ff6a00;pointer-events:none;z-index:4;animation:fly .8s forwards}
+@keyframes fly{to{transform:translateY(-110px);opacity:0}}
+.fly.x10{color:#ffe14d;font-size:56px;animation:flyx .9s forwards;text-shadow:0 0 14px #ff3b00,0 3px 0 #b30000}
+@keyframes flyx{0%{transform:scale(.4)}30%{transform:scale(1.4)}100%{transform:translateY(-150px) scale(1);opacity:0}}
+#flash{position:absolute;inset:0;background:radial-gradient(circle,#fff6,#ffd02455,transparent 70%);opacity:0;pointer-events:none;z-index:4}
+#flash.on{animation:fl .5s}
+@keyframes fl{0%{opacity:1}100%{opacity:0}}
+.dcoin{position:absolute;top:22%;width:46px;height:46px;border-radius:50%;z-index:4;pointer-events:none;
+ background:radial-gradient(circle at 32% 28%,#f4fcff,#7cc8f5 70%);border:4px solid #3b8fc4;color:#1c5f8f;font-size:22px;font-weight:900;
+ display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 10px #0004,0 0 14px #bfe8ff;
+ animation:cfall 1.4s cubic-bezier(.3,0,.7,1) forwards}
+@keyframes cfall{0%{transform:translateY(-30px) rotateY(0) scale(.6);opacity:0}15%{opacity:1}70%{transform:translateY(260px) rotateY(900deg) scale(1)}100%{transform:translateY(300px) rotateY(1080deg) scale(.4);opacity:0}}
+#next{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 12px);left:0;right:0;text-align:center;font-weight:700;color:#fff;text-shadow:0 1px 3px #0008;font-size:14px;z-index:3}
+#dock{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 42px);left:0;right:0;display:flex;justify-content:center;gap:8px;z-index:3}
+#dock button{border:none;background:#fffffff0;border-radius:16px;padding:6px 4px;width:78px;color:#14405f;font-weight:800;font-size:11px;box-shadow:0 3px 10px #0004}
+#dock i{display:block;font-style:normal;font-size:20px}
+#win{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#0008;color:#fff;font-size:30px;font-weight:900;text-align:center;flex-direction:column;z-index:8}
+#win small{font-size:16px;font-weight:600;margin-top:10px}
+#lvup{position:absolute;top:34%;left:0;right:0;text-align:center;font-size:26px;font-weight:900;color:#ffe14d;text-shadow:0 0 12px #ff3b00,0 3px 0 #b30000;opacity:0;pointer-events:none;z-index:5;padding:0 12px}
+@keyframes lvu{0%{opacity:0;transform:scale(.5)}15%{opacity:1;transform:scale(1.2)}80%{opacity:1;transform:scale(1)}100%{opacity:0}}
+#ov{position:absolute;inset:0;display:none;background:#000a;z-index:9;align-items:flex-end}
+#panel{width:100%;max-height:84%;overflow-y:auto;background:#fffffff2;border-radius:22px 22px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 20px)}
+#ph{display:flex;align-items:center;justify-content:space-between;font-size:20px;font-weight:900;color:#14405f;margin-bottom:6px}
+#ph .sc{font-size:16px}
+#ph button{border:none;background:#e3eef6;border-radius:50%;width:34px;height:34px;font-size:16px;font-weight:800;color:#14405f}
+.sec{font-size:13px;font-weight:800;color:#6b8aa0;margin:14px 0 6px;text-transform:uppercase}
+.row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #e3eef6}
+.row .nm{font-weight:800;color:#14405f;font-size:15px}
+.row .ds{font-size:12px;color:#6b8aa0;margin-top:2px}
+.row button{flex:none;margin-left:10px;min-width:92px;padding:9px 12px;border:none;border-radius:12px;font-weight:800;font-size:14px;background:#2a9df4;color:#fff}
+button:disabled{background:#cfdbe4!important;color:#7d93a3!important}
+.pbar{height:12px;background:#dbe8f1;border-radius:6px;overflow:hidden;margin:6px 0 10px}
+#passfill{height:100%;background:linear-gradient(90deg,#7cc8f5,#2a9df4);width:0}
+.big{width:100%;padding:12px;border:none;border-radius:14px;background:#ff9f1a;color:#fff;font-weight:900;font-size:15px;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.card{background:#f2f8fc;border-radius:16px;padding:8px;text-align:center}
+.pv{height:72px;border-radius:12px;position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;font-size:20px}
+.pvh{position:absolute;left:-10%;right:-10%;bottom:-18px;height:34px;border-radius:50% 50% 0 0}
+.pv span{position:relative;z-index:1;margin-bottom:6px}
+.card .nm{font-weight:800;color:#14405f;font-size:13px;margin:6px 0}
+.card button{width:100%;padding:9px 6px;border:none;border-radius:12px;font-weight:800;font-size:13px;background:#2a9df4;color:#fff}
+.langs{display:flex;gap:8px;margin:6px 0 4px}
+.langs button{flex:1;padding:12px 6px;border:none;border-radius:12px;font-weight:800;background:#e3eef6;color:#14405f;font-size:14px}
+.langs button.sel{background:#2a9df4;color:#fff}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px;border:1px solid #0003}
+</style></head><body>
+<div id="stars"></div>
+<div class="sun" id="sun"></div>
+<div class="cloud" style="top:110px;animation-delay:-8s"></div>
+<div class="cloud" style="top:190px;animation-delay:-20s;transform:scale(.7)"></div>
+<div class="hill" id="hill1"></div><div class="hill b" id="hill2"></div>
+<div class="flower" id="f1" style="left:8%"></div><div class="flower" id="f2" style="left:80%;bottom:14%"></div>
+<div class="flower" id="f3" style="left:45%;bottom:9%"></div>
+<div id="flash"></div>
+<div id="top"><div id="st"></div><div id="sub"></div>
+<div id="barw"><div id="fill"></div></div><div id="lv"></div><div id="stats"></div></div>
+<div id="lvup"></div>
+<div id="hero">🐰</div>
+<div id="dock">
+<button onclick="openPanel('shop')"><i>🛒</i><span id="dl1"></span></button>
+<button onclick="openPanel('pass')"><i>🎟</i><span id="dl2"></span></button>
+<button onclick="openPanel('bgs')"><i>🖼</i><span id="dl3"></span></button>
+<button onclick="openPanel('set')"><i>⚙️</i><span id="dl4"></span></button>
+</div>
+<div id="next"></div>
+<div id="win" onclick="this.style.display='none'"><span id="wt"></span><small id="wsub"></small><small id="wclose"></small></div>
+<div id="ov"><div id="panel"><div id="ph"><span id="ptitle"></span><span class="sc" id="sc"></span><button onclick="openPanel(null)">✕</button></div><div id="pbody"></div></div></div>
+<script>
+const GOAL=1000;
+const TG=(window.Telegram&&Telegram.WebApp)||null;
+if(TG){try{TG.ready();TG.expand();if(TG.disableVerticalSwipes)TG.disableVerticalSwipes();}catch(e){}}
+function kyivDate(){
+  var zs=['Europe/Kyiv','Europe/Kiev'];
+  for(var i=0;i<zs.length;i++){
+    try{return new Intl.DateTimeFormat('en-CA',{timeZone:zs[i],year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}catch(e){}
+  }
+  var u=new Date(),y=u.getUTCFullYear();
+  function ls(m){var d=new Date(Date.UTC(y,m,31,1));while(d.getUTCDay()!==0)d.setUTCDate(d.getUTCDate()-1);return d;}
+  var off=(u>=ls(2)&&u<ls(9))?3:2;
+  return new Date(u.getTime()+off*36e5).toISOString().slice(0,10);
+}
+function dayDiff(a,b){return Math.round((Date.parse(b)-Date.parse(a))/864e5);}
+function defaultState(){
+  var lang='en';
+  try{
+    var lc=((TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user&&TG.initDataUnsafe.user.language_code)||navigator.language||'ru').toLowerCase();
+    if(lc.indexOf('uk')===0)lang='uk';else if(lc.indexOf('ru')===0||lc.indexOf('be')===0)lang='ru';
+  }catch(e){}
+  return {day:kyivDate(),streak:0,best:0,clicks:0,taps:0,extended:false,total:0,level:0,
+    coins:0,coinAcc:0,power:0,cps:0,owned:[0],bg:0,lang:lang,snow:true,passXp:0,passClaimed:[]};
+}
+const S=defaultState();
+const BGS=[{"names":["Летняя поляна","Summer meadow","Літня галявина"],"cost":0,"sky":["#6ec6ff","#c9f1ff"],"hill":["#6cc24a","#58b23a"],"orb":["#ffe14d","#fff58a"],"deco":["🌼","🌷","🌻"],"snow":0,"stars":false,"cloud":0.9,"fg":"#1b4d1b"},{"names":["Зимняя поляна","Winter meadow","Зимова галявина"],"cost":10,"sky":["#9fd6ff","#e8f6ff"],"hill":["#ffffff","#dff0fa"],"orb":["#fff3b0","#ffffff"],"deco":["⛄","🎄","❄️"],"snow":1,"stars":false,"cloud":0.9,"fg":"#14405f"},{"names":["Ночь у ёлки","Night by the tree","Ніч біля ялинки"],"cost":25,"sky":["#0b1a3d","#27407a"],"hill":["#dbe9f5","#b9d0e6"],"orb":["#f4f1de","#cfe0ff"],"deco":["🎄","⛄","🎄"],"snow":1,"stars":true,"cloud":0.25,"fg":"#e8f1ff"},{"names":["Розовый закат","Pink sunset","Рожевий захід"],"cost":40,"sky":["#ff9a8b","#ffd1a1","#fff0d6"],"hill":["#fff7f2","#f3dede"],"orb":["#ff6a3d","#ff9a6a"],"deco":["🎄","❄️","⛄"],"snow":1,"stars":false,"cloud":0.7,"fg":"#5a1f2e"},{"names":["Северное сияние","Northern lights","Північне сяйво"],"cost":70,"sky":["#04122b","#0f6b5b","#6a3fa0"],"hill":["#cfe8f5","#a9cfe6"],"orb":["#e9fff7","#7dffd0"],"deco":["🌲","⛄","🌲"],"snow":2,"stars":true,"cloud":0.15,"fg":"#eafff6"},{"names":["Новогодняя ночь","New Year's night","Новорічна ніч"],"cost":120,"sky":["#1a0b2e","#4b1d52","#a03a5a"],"hill":["#f6fbff","#dbe8f3"],"orb":["#ffd54a","#ffb300"],"deco":["🎁","🎄","🎆"],"snow":2,"stars":true,"cloud":0.2,"fg":"#fff2d6"},{"names":["Ледяной каток","Ice rink","Крижаний каток"],"pass":3,"sky":["#bfe9ff","#eaf9ff"],"hill":["#cdeeff","#9fd8f5"],"orb":["#ffffff","#bfe9ff"],"deco":["⛸️","❄️","🧣"],"snow":1,"stars":false,"cloud":0.8,"fg":"#0f4a6b"},{"names":["Снежный лес","Snowy forest","Сніговий ліс"],"pass":6,"sky":["#2b3a55","#8aa4c8"],"hill":["#eef5fb","#c9dbea"],"orb":["#fff6d6","#ffffff"],"deco":["🌲","🦌","🌲"],"snow":1,"stars":false,"cloud":0.5,"fg":"#f0f6ff"},{"names":["Ёлочная ярмарка","Christmas fair","Різдвяний ярмарок"],"pass":9,"sky":["#3a1030","#8a2a4a","#e07a5f"],"hill":["#fff1e6","#f0d3c0"],"orb":["#ffd166","#ff9f1c"],"deco":["🎠","🎄","🍪"],"snow":1,"stars":true,"cloud":0.3,"fg":"#fff0e0"},{"names":["Космическая зима","Cosmic winter","Космічна зима"],"pass":13,"sky":["#050414","#1b1464","#5b2a86"],"hill":["#e3ecff","#b9c8f0"],"orb":["#cfe8ff","#8fb8ff"],"deco":["🪐","🚀","⭐"],"snow":2,"stars":true,"cloud":0.1,"fg":"#e6ecff"},{"names":["Золотой Новый год","Golden New Year","Золотий Новий рік"],"pass":15,"sky":["#2a1500","#8a5a00","#ffd54a"],"hill":["#fffaf0","#f3e3b8"],"orb":["#fff2a8","#ffd54a"],"deco":["🎆","🥂","🎁"],"snow":2,"stars":true,"cloud":0.2,"fg":"#fff4cc"}];
+const PASS=[{"coins":5},{"coins":10},{"bg":6},{"streak":1},{"coins":20},{"bg":7},{"power":1},{"coins":30},{"bg":8},{"streak":2},{"cps":1},{"coins":50},{"bg":9},{"coins":75},{"bg":10,"streak":3}];
+const PASS_STEP=1000;
+const LANGS=["ru","en","uk"];
+const LANGNAMES=["Русский","English","Українська"];
+const I18N={"ru":{"streak":"🔥 Винстрик","d":"дн.","lv":"Ур.","clicksN":"Кликов: {0} / {1}","extToday":"✅ Продлён на сегодня!","toLvl":"⭐ До ур. {0}: {1} · ⛄ {2}/сек","mTitle":"Винстрик","mPlay":"Играть","mChar":"Сменить персонажа","mPrev":"Предпросмотр виджета","mLang":"Язык / Language / Мова","mClose":"Закрыть","pickT":"Выбери персонажа","pickM":"Выбери картинку персонажа из галереи (один раз).","pickB":"Выбрать","noImg":"Без картинки","next":"x10 через {0} тапов · ❄️ через {1} кликов","lvLine":"⭐ Ур. {0} · до ур. {1}: {2} кликов (+1 день)","statsLine":"❄️ {0}  ·  🧤 +{1}  ·  ⛄ {2}/сек","streakBig":"🔥 Винстрик: {0} дн.","winTitle":"🔥 ВИНСТРИК ПРОДЛЁН!","tapClose":"(тапни, чтобы продолжить)","lvUp":"⭐ УРОВЕНЬ {0}! +{1} дн. винстрика","passUp":"🎟 Уровень пропуска {0}! Забери награду","dShop":"Магазин","dPass":"Пропуск","dBgs":"Фоны","dSet":"Настройки","shopT":"🛒 Магазин","secUp":"Улучшения","mittens":"🧤 Тёплые варежки","mittensD":"+1 к клику · сейчас +{0} за тап (x10 тоже растёт)","snowman":"⛄ Снеговик-помощник","snowmanD":"+1 клик в секунду · сейчас {0}/сек (пока игра открыта)","bgsT":"🖼 Фоны","sel":"✓ Выбран","pick":"Выбрать","passLock":"🎟 Пропуск ур. {0}","passT":"🎟 Зимний пропуск","passInfo":"Уровень пропуска: {0} / {1} · опыт {2} / {3}","claim":"Забрать","claimed":"✓ Получено","tier":"Уровень {0}","claimAll":"Забрать всё ({0})","rCoins":"❄️ {0} монет","rBg":"🖼 Фон: {0}","rStreak":"🔥 +{0} дн. винстрика","rPower":"🧤 +1 к силе клика","rCps":"⛄ +1 клик/сек","setT":"⚙️ Настройки","lang":"Язык","snowOpt":"Снегопад","on":"Вкл","off":"Выкл","charT":"Персонаж","charBtn":"Выбрать фото","charReset":"Вернуть 🐰","charDo":"Сбросить"},"en":{"streak":"🔥 Win streak","d":"d","lv":"Lv.","clicksN":"Clicks: {0} / {1}","extToday":"✅ Extended for today!","toLvl":"⭐ To Lv. {0}: {1} · ⛄ {2}/s","mTitle":"Win streak","mPlay":"Play","mChar":"Change character","mPrev":"Widget preview","mLang":"Язык / Language / Мова","mClose":"Close","pickT":"Choose a character","pickM":"Pick the character image from your gallery (one time).","pickB":"Choose","noImg":"No image","next":"x10 in {0} taps · ❄️ in {1} clicks","lvLine":"⭐ Lv. {0} · to Lv. {1}: {2} clicks (+1 day)","statsLine":"❄️ {0}  ·  🧤 +{1}  ·  ⛄ {2}/s","streakBig":"🔥 Win streak: {0} d","winTitle":"🔥 STREAK EXTENDED!","tapClose":"(tap to continue)","lvUp":"⭐ LEVEL {0}! +{1} streak day(s)","passUp":"🎟 Pass tier {0}! Claim your reward","dShop":"Shop","dPass":"Pass","dBgs":"Backgrounds","dSet":"Settings","shopT":"🛒 Shop","secUp":"Upgrades","mittens":"🧤 Warm mittens","mittensD":"+1 per click · now +{0} per tap (x10 scales too)","snowman":"⛄ Snowman helper","snowmanD":"+1 click per second · now {0}/s (while the game is open)","bgsT":"🖼 Backgrounds","sel":"✓ Selected","pick":"Select","passLock":"🎟 Pass tier {0}","passT":"🎟 Winter Pass","passInfo":"Pass tier: {0} / {1} · XP {2} / {3}","claim":"Claim","claimed":"✓ Claimed","tier":"Tier {0}","claimAll":"Claim all ({0})","rCoins":"❄️ {0} coins","rBg":"🖼 Background: {0}","rStreak":"🔥 +{0} streak day(s)","rPower":"🧤 +1 click power","rCps":"⛄ +1 click/s","setT":"⚙️ Settings","lang":"Language","snowOpt":"Snowfall","on":"On","off":"Off","charT":"Character","charBtn":"Choose photo","charReset":"Back to 🐰","charDo":"Reset"},"uk":{"streak":"🔥 Вінстрік","d":"дн.","lv":"Рів.","clicksN":"Кліків: {0} / {1}","extToday":"✅ Продовжено на сьогодні!","toLvl":"⭐ До рів. {0}: {1} · ⛄ {2}/сек","mTitle":"Вінстрік","mPlay":"Грати","mChar":"Змінити персонажа","mPrev":"Попередній перегляд віджета","mLang":"Язык / Language / Мова","mClose":"Закрити","pickT":"Обери персонажа","pickM":"Обери картинку персонажа з галереї (один раз).","pickB":"Обрати","noImg":"Без картинки","next":"x10 через {0} тапів · ❄️ через {1} кліків","lvLine":"⭐ Рів. {0} · до рів. {1}: {2} кліків (+1 день)","statsLine":"❄️ {0}  ·  🧤 +{1}  ·  ⛄ {2}/сек","streakBig":"🔥 Вінстрік: {0} дн.","winTitle":"🔥 ВІНСТРІК ПРОДОВЖЕНО!","tapClose":"(торкнись, щоб продовжити)","lvUp":"⭐ РІВЕНЬ {0}! +{1} дн. вінстріка","passUp":"🎟 Рівень перепустки {0}! Забери нагороду","dShop":"Магазин","dPass":"Перепустка","dBgs":"Фони","dSet":"Налаштування","shopT":"🛒 Магазин","secUp":"Покращення","mittens":"🧤 Теплі рукавички","mittensD":"+1 до кліку · зараз +{0} за тап (x10 теж росте)","snowman":"⛄ Сніговик-помічник","snowmanD":"+1 клік за секунду · зараз {0}/сек (поки гра відкрита)","bgsT":"🖼 Фони","sel":"✓ Обрано","pick":"Обрати","passLock":"🎟 Перепустка рів. {0}","passT":"🎟 Зимова перепустка","passInfo":"Рівень перепустки: {0} / {1} · досвід {2} / {3}","claim":"Забрати","claimed":"✓ Отримано","tier":"Рівень {0}","claimAll":"Забрати все ({0})","rCoins":"❄️ {0} монет","rBg":"🖼 Фон: {0}","rStreak":"🔥 +{0} дн. вінстріка","rPower":"🧤 +1 до сили кліку","rCps":"⛄ +1 клік/сек","setT":"⚙️ Налаштування","lang":"Мова","snowOpt":"Снігопад","on":"Увімк","off":"Вимк","charT":"Персонаж","charBtn":"Обрати фото","charReset":"Повернути 🐰","charDo":"Скинути"}};
+window.S=S;
+const hero=document.getElementById('hero');
+
+function $(id){return document.getElementById(id);}
+function tr(k){
+  let s=(I18N[S.lang]&&I18N[S.lang][k])||I18N.ru[k]||k;
+  for(let i=1;i<arguments.length;i++){s=s.split('{'+(i-1)+'}').join(arguments[i]);}
+  return s;
+}
+function bgName(b){const i=LANGS.indexOf(S.lang);return b.names[i<0?0:i];}
+function cost(L){return 500*L*(L+1);}
+function upCost(k){return k==='power'?Math.round(5*Math.pow(1.5,S.power)):Math.round(8*Math.pow(1.6,S.cps));}
+function passTier(){return Math.min(PASS.length,Math.floor(S.passXp/PASS_STEP));}
+function passIn(){return passTier()>=PASS.length?PASS_STEP:S.passXp%PASS_STEP;}
+function banner(txt){
+  const b=$('lvup');b.textContent=txt;
+  b.style.animation='none';void b.offsetWidth;b.style.animation='lvu 2.5s forwards';
+}
+
+// ---------- фон ----------
+let snowTimer=null;
+function startSnow(level){
+  if(snowTimer){clearInterval(snowTimer);snowTimer=null;}
+  if(!level)return;
+  snowTimer=setInterval(function(){
+    const f=document.createElement('div');f.className='flake';f.textContent='❄';
+    f.style.left=(Math.random()*100)+'%';f.style.fontSize=(10+Math.random()*14)+'px';
+    f.style.animationDuration=(4+Math.random()*4)+'s';
+    document.body.appendChild(f);setTimeout(function(){f.remove();},8500);
+  },level===2?150:400);
+}
+function applyBg(){
+  const b=BGS[S.bg]||BGS[0];
+  document.body.style.background='linear-gradient('+b.sky.join(',')+')';
+  $('hill1').style.background=b.hill[0];$('hill2').style.background=b.hill[1];
+  $('sun').style.background=b.orb[0];$('sun').style.boxShadow='0 0 40px '+b.orb[1];
+  document.documentElement.style.setProperty('--fg',b.fg);
+  ['f1','f2','f3'].forEach(function(id,i){$(id).textContent=b.deco[i];});
+  document.querySelectorAll('.cloud').forEach(function(c){c.style.opacity=b.cloud;});
+  const st=$('stars');st.innerHTML='';
+  if(b.stars){for(let i=0;i<40;i++){const d=document.createElement('div');d.className='star';
+    d.style.left=(Math.random()*100)+'%';d.style.top=(Math.random()*55)+'%';d.style.opacity=.4+Math.random()*.6;st.appendChild(d);}}
+  startSnow(S.snow===false?0:b.snow);
+}
+function applyLang(){
+  document.documentElement.lang=S.lang;
+  $('dl1').textContent=tr('dShop');$('dl2').textContent=tr('dPass');
+  $('dl3').textContent=tr('dBgs');$('dl4').textContent=tr('dSet');
+  $('wt').textContent=tr('winTitle');$('wclose').textContent=tr('tapClose');
+}
+
+// ---------- меню ----------
+let panel=null,panelKey='';
+function openPanel(p){
+  panel=p;$('ov').style.display=p?'flex':'none';
+  if(p){$('panel').scrollTop=0;renderPanel();}
+}
+function addSec(t){const d=document.createElement('div');d.className='sec';d.textContent=t;$('pbody').appendChild(d);}
+function addRow(name,desc,label,enabled,fn){
+  const r=document.createElement('div');r.className='row';
+  const l=document.createElement('div');
+  const n=document.createElement('div');n.className='nm';n.innerHTML=name;
+  const d=document.createElement('div');d.className='ds';d.textContent=desc;
+  l.appendChild(n);l.appendChild(d);
+  const b=document.createElement('button');b.textContent=label;b.disabled=!enabled;
+  b.addEventListener('click',fn);
+  r.appendChild(l);r.appendChild(b);$('pbody').appendChild(r);
+}
+function renderPanel(){
+  if(!panel)return;
+  const keep=$('panel').scrollTop;
+  $('pbody').innerHTML='';
+  $('sc').textContent='❄️ '+S.coins;
+  panelKey=S.coins+'|'+passTier();
+  ({shop:rShop,pass:rPass,bgs:rBgs,set:rSet})[panel]();
+  $('panel').scrollTop=keep;
+}
+
+// магазин (улучшения)
+function buy(k){const c=upCost(k);if(S.coins<c)return;S.coins-=c;S[k]++;render();renderPanel();}
+function rShop(){
+  $('ptitle').textContent=tr('shopT');
+  addSec(tr('secUp'));
+  const pc=upCost('power'),cc=upCost('cps');
+  addRow(tr('mittens'),tr('mittensD',1+S.power),'❄️ '+pc,S.coins>=pc,function(){buy('power');});
+  addRow(tr('snowman'),tr('snowmanD',S.cps),'❄️ '+cc,S.coins>=cc,function(){buy('cps');});
+}
+
+// фоны
+function buyBg(i){
+  const b=BGS[i];
+  if(S.owned.indexOf(i)<0){
+    if(b.pass||S.coins<b.cost)return;
+    S.coins-=b.cost;S.owned.push(i);
+  }
+  S.bg=i;applyBg();render();renderPanel();
+}
+function rBgs(){
+  $('ptitle').textContent=tr('bgsT');
+  const g=document.createElement('div');g.className='grid';
+  BGS.forEach(function(b,i){
+    const owned=S.owned.indexOf(i)>=0,sel=S.bg===i;
+    const c=document.createElement('div');c.className='card';
+    const pv=document.createElement('div');pv.className='pv';
+    pv.style.background='linear-gradient('+b.sky.join(',')+')';
+    pv.innerHTML='<div class="pvh" style="background:'+b.hill[0]+'"></div><span>'+b.deco.join('')+'</span>';
+    const nm=document.createElement('div');nm.className='nm';nm.textContent=bgName(b);
+    const bt=document.createElement('button');
+    if(sel){bt.textContent=tr('sel');bt.disabled=true;}
+    else if(owned){bt.textContent=tr('pick');}
+    else if(b.pass){bt.textContent=tr('passLock',b.pass);bt.disabled=true;}
+    else{bt.textContent='❄️ '+b.cost;bt.disabled=S.coins<b.cost;}
+    bt.addEventListener('click',function(){buyBg(i);});
+    c.appendChild(pv);c.appendChild(nm);c.appendChild(bt);g.appendChild(c);
+  });
+  $('pbody').appendChild(g);
+}
+
+// пропуск
+function rewardText(r){
+  const p=[];
+  if(r.coins)p.push(tr('rCoins',r.coins));
+  if(r.bg!==undefined)p.push(tr('rBg',bgName(BGS[r.bg])));
+  if(r.streak)p.push(tr('rStreak',r.streak));
+  if(r.power)p.push(tr('rPower'));
+  if(r.cps)p.push(tr('rCps'));
+  return p.join(' + ');
+}
+function claimTier(t,silent){
+  if(t>passTier()||S.passClaimed.indexOf(t)>=0)return false;
+  const r=PASS[t-1];
+  if(r.coins)S.coins+=r.coins;
+  if(r.bg!==undefined&&S.owned.indexOf(r.bg)<0)S.owned.push(r.bg);
+  if(r.streak){S.streak+=r.streak;S.best=Math.max(S.best||0,S.streak);}
+  if(r.power)S.power++;
+  if(r.cps)S.cps++;
+  S.passClaimed.push(t);
+  if(!silent)banner(rewardText(r));
+  return true;
+}
+function updPassBar(){
+  const t=$('passtxt'),f=$('passfill');
+  if(!t||!f)return;
+  t.textContent=tr('passInfo',passTier(),PASS.length,passIn(),PASS_STEP);
+  f.style.width=(passIn()/PASS_STEP*100)+'%';
+}
+function rPass(){
+  $('ptitle').textContent=tr('passT');
+  const head=document.createElement('div');
+  head.innerHTML='<div id="passtxt" style="font-size:13px;font-weight:700;color:#14405f"></div><div class="pbar"><div id="passfill"></div></div>';
+  $('pbody').appendChild(head);
+  updPassBar();
+  const tier=passTier();
+  let n=0;
+  for(let i=1;i<=tier;i++){if(S.passClaimed.indexOf(i)<0)n++;}
+  if(n>0){
+    const btn=document.createElement('button');btn.className='big';btn.textContent=tr('claimAll',n);
+    btn.addEventListener('click',function(){
+      let got=0;
+      for(let i=1;i<=PASS.length;i++){if(claimTier(i,true))got++;}
+      if(got)banner('🎟 +'+got);
+      render();renderPanel();
+    });
+    $('pbody').appendChild(btn);
+  }
+  PASS.forEach(function(r,idx){
+    const t=idx+1;
+    const claimed=S.passClaimed.indexOf(t)>=0,can=t<=tier&&!claimed;
+    addRow(rewardText(r),tr('tier',t),claimed?tr('claimed'):(can?tr('claim'):'🔒'),can,function(){
+      if(claimTier(t,false)){render();renderPanel();}
+    });
+  });
+}
+
+// настройки
+function rSet(){
+  $('ptitle').textContent=tr('setT');
+  addSec(tr('lang'));
+  const w=document.createElement('div');w.className='langs';
+  LANGS.forEach(function(code,i){
+    const b=document.createElement('button');b.textContent=LANGNAMES[i];
+    if(S.lang===code)b.className='sel';
+    b.addEventListener('click',function(){S.lang=code;applyLang();render();renderPanel();});
+    w.appendChild(b);
+  });
+  $('pbody').appendChild(w);
+  addRow(tr('snowOpt'),'',S.snow===false?tr('off'):tr('on'),true,function(){
+    S.snow=(S.snow===false);applyBg();renderPanel();
+  });
+  addRow(tr('charT'),'',tr('charBtn'),true,pickChar);
+  if(hasChar())addRow(tr('charReset'),'',tr('charDo'),true,resetChar);
+}
+
+// ---------- эффекты ----------
+function render(){
+  $('st').textContent=tr('streakBig',S.streak);
+  const d=Math.min(S.clicks,GOAL);
+  $('sub').textContent=S.extended?tr('extToday'):tr('clicksN',d,GOAL);
+  $('fill').style.width=(d/GOAL*100)+'%';
+  $('next').textContent=tr('next',50-S.taps%50,100-S.coinAcc);
+  $('lv').textContent=tr('lvLine',S.level,S.level+1,cost(S.level+1)-S.total);
+  $('stats').textContent=tr('statsLine',S.coins,1+S.power,S.cps);
+  if(panel){
+    $('sc').textContent='❄️ '+S.coins;
+    if(S.coins+'|'+passTier()!==panelKey)renderPanel();
+    else if(panel==='pass')updPassBar();
+  }
+}
+function fly(x,y,txt,cls){
+  const e=document.createElement('div');e.className='fly '+(cls||'');e.textContent=txt;
+  e.style.left=(x-20)+'px';e.style.top=(y-30)+'px';e.style.fontSize=cls?'':'26px';
+  document.body.appendChild(e);setTimeout(function(){e.remove();},950);
+}
+function boom(){
+  const fl=$('flash');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');
+  hero.classList.remove('big');void hero.offsetWidth;hero.classList.add('big');
+  for(let i=0;i<14;i++){
+    const e=document.createElement('div');e.className='fly';
+    e.textContent=['⭐','✨','🔥','💥'][i%4];
+    e.style.left=(innerWidth/2+(Math.random()-.5)*260)+'px';
+    e.style.top=(innerHeight*.5+(Math.random()-.5)*200)+'px';
+    e.style.fontSize='30px';document.body.appendChild(e);setTimeout(function(){e.remove();},950);
+  }
+  try{if(TG&&TG.HapticFeedback)TG.HapticFeedback.impactOccurred('heavy');else if(navigator.vibrate)navigator.vibrate(60);}catch(e){}
+}
+function dropCoin(i){
+  const c=document.createElement('div');c.className='dcoin';c.textContent='❄';
+  c.style.left=(innerWidth*0.2+Math.random()*innerWidth*0.6)+'px';
+  c.style.animationDelay=(i*0.15)+'s';
+  document.body.appendChild(c);setTimeout(function(){c.remove();},1900+i*150);
+  const s=$('stats');s.classList.remove('bump');void s.offsetWidth;s.classList.add('bump');
+}
+
+// ---------- логика ----------
+function checkLevel(){
+  let up=0;
+  while(S.total>=cost(S.level+1)){S.level++;S.streak++;S.best=Math.max(S.best||0,S.streak);up++;}
+  if(up){banner(tr('lvUp',S.level,up));boom();}
+}
+function checkCoins(){
+  let n=0;
+  while(S.coinAcc>=100){S.coinAcc-=100;S.coins++;if(n<5){dropCoin(n);}n++;}
+}
+function addClicks(n){
+  const t0=passTier();
+  S.clicks+=n;S.total+=n;S.coinAcc+=n;S.passXp+=n;
+  checkLevel();checkCoins();
+  if(passTier()>t0)banner(tr('passUp',passTier()));
+  if(!S.extended&&S.clicks>=GOAL){
+    S.extended=true;S.streak++;S.best=Math.max(S.best||0,S.streak);
+    $('wsub').textContent=tr('streakBig',S.streak);
+    $('win').style.display='flex';boom();
+  }
+  render();
+}
+hero.addEventListener('pointerdown',function(ev){
+  try{if(TG&&TG.HapticFeedback)TG.HapticFeedback.impactOccurred('light');}catch(e){}
+  S.taps++;
+  const pw=1+S.power;
+  let add=pw;
+  if(S.taps%50===0){add=pw*10;boom();fly(ev.clientX,ev.clientY,'x10! +'+add,'x10');}
+  else{hero.classList.remove('hit');void hero.offsetWidth;hero.classList.add('hit');fly(ev.clientX,ev.clientY,'+'+add);}
+  addClicks(add);
+});
+
+// клики в секунду
+let cpsAcc=0,lastT=Date.now(),secAcc=0;
+setInterval(function(){
+  const now=Date.now(),dt=Math.min(2,(now-lastT)/1000);lastT=now;
+  if(S.cps>0){
+    cpsAcc+=S.cps*dt;
+    const w=Math.floor(cpsAcc);
+    if(w>0){cpsAcc-=w;secAcc+=w;addClicks(w);}
+  }
+},100);
+setInterval(function(){
+  if(secAcc>0){fly(innerWidth/2+(Math.random()-.5)*160,innerHeight*.4,'⛄ +'+secAcc);secAcc=0;}
+},1000);
+
+// ---------- сохранение ----------
+var KEY='winstrik_state_v1',CHAR_KEY='winstrik_char_v1',lastSaved='',cloudDirty=false;
+function rollover(){
+  var today=kyivDate();
+  if(S.day!==today){
+    if(!(dayDiff(S.day,today)===1&&S.extended))S.streak=0;
+    S.day=today;S.clicks=0;S.taps=0;S.extended=false;
+    return true;
+  }
+  return false;
+}
+function normalize(){
+  if(!Array.isArray(S.owned)||S.owned.indexOf(0)<0)S.owned=[0].concat(S.owned||[]);
+  if(!Array.isArray(S.passClaimed))S.passClaimed=[];
+  if(!BGS[S.bg])S.bg=0;
+  if(LANGS.indexOf(S.lang)<0)S.lang='en';
+  rollover();
+}
+function snap(){var c=Object.assign({},S);delete c._ts;return JSON.stringify(c);}
+function saveLocal(){
+  var j=snap();if(j===lastSaved)return false;
+  lastSaved=j;S._ts=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
+  return true;
+}
+function flushCloud(){
+  if(!cloudDirty||!TG||!TG.CloudStorage)return;
+  cloudDirty=false;
+  try{TG.CloudStorage.setItem(KEY,JSON.stringify(S),function(){});}catch(e){}
+}
+function pullCloud(){
+  if(!TG||!TG.CloudStorage)return;
+  try{TG.CloudStorage.getItem(KEY,function(err,val){
+    if(err||!val)return;
+    var c;try{c=JSON.parse(val);}catch(e){return;}
+    if((c._ts||0)>(S._ts||0)){
+      Object.assign(S,c);normalize();lastSaved='';
+      applyLang();applyBg();applyHero();render();
+    }
+  });}catch(e){}
+}
+
+// ---------- персонаж ----------
+function hasChar(){try{return !!localStorage.getItem(CHAR_KEY);}catch(e){return false;}}
+function applyHero(){
+  var im=null;try{im=localStorage.getItem(CHAR_KEY);}catch(e){}
+  if(im){hero.textContent='';hero.style.backgroundImage='url('+im+')';}
+  else{hero.textContent='🐰';hero.style.backgroundImage='none';}
+}
+function pickChar(){
+  var inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+  inp.onchange=function(){
+    var f=inp.files&&inp.files[0];if(!f)return;
+    var img=new Image(),url=URL.createObjectURL(f);
+    img.onload=function(){
+      var c=document.createElement('canvas'),sz=320;c.width=c.height=sz;
+      var x=c.getContext('2d'),m=Math.min(img.width,img.height);
+      x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,sz,sz);
+      try{localStorage.setItem(CHAR_KEY,c.toDataURL('image/jpeg',0.85));}catch(e){}
+      URL.revokeObjectURL(url);applyHero();renderPanel();
+    };
+    img.src=url;
+  };
+  inp.click();
+}
+function resetChar(){try{localStorage.removeItem(CHAR_KEY);}catch(e){}applyHero();renderPanel();}
+
+// ---------- старт ----------
+try{var raw=localStorage.getItem(KEY);if(raw)Object.assign(S,JSON.parse(raw));}catch(e){}
+normalize();
+applyLang();
+applyBg();
+applyHero();
+render();
+pullCloud();
+setInterval(function(){if(saveLocal())cloudDirty=true;},1000);
+setInterval(flushCloud,5000);
+// сброс в 00:00 по Киеву, даже если приложение открыто
+function checkDay(){if(rollover()){lastSaved='';render();}}
+setInterval(checkDay,15000);
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){if(saveLocal())cloudDirty=true;flushCloud();}
+  else{checkDay();}
+});
+window.addEventListener('pagehide',function(){if(saveLocal())cloudDirty=true;flushCloud();});
+</script></body></html>
